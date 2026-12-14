@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.android)
@@ -7,6 +9,21 @@ plugins {
     id ("kotlin-kapt")
     id ("com.google.dagger.hilt.android")
 }
+
+val localProperties = Properties().apply {
+    val propertiesFile = rootProject.file("local.properties")
+
+    if (propertiesFile.exists()) {
+        propertiesFile.inputStream().use { load(it) }
+    }
+}
+
+val openWeatherApiKey = localProperties
+    .getProperty("OPEN_WEATHER_API_KEY")
+    ?.takeIf { it.isNotBlank() }
+    ?: throw GradleException(
+        "OPEN_WEATHER_API_KEY not found in local.properties"
+    )
 
 android {
     namespace = "com.exemplo.appweatherinformation"
@@ -18,6 +35,12 @@ android {
         targetSdk = 34
         versionCode = 1
         versionName = "1.0"
+
+        buildConfigField(
+            "String",
+            "OPEN_WEATHER_API_KEY",
+            "\"$openWeatherApiKey\""
+        )
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -41,6 +64,7 @@ android {
 
     buildFeatures {
         viewBinding = true
+        buildConfig = true
     }
 }
 

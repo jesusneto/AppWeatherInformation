@@ -1,6 +1,6 @@
 package com.exemplo.appweatherinformation.di
 
-import android.util.Log
+import com.exemplo.appweatherinformation.BuildConfig
 import com.google.gson.Gson
 import dagger.Lazy
 import dagger.Module
@@ -20,7 +20,7 @@ class AppModule {
     @Provides
     @Singleton
     fun provideLoggingInterceptor(): HttpLoggingInterceptor {
-        return HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
+        return HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.NONE)
     }
 
     @Provides
@@ -33,10 +33,8 @@ class AppModule {
                 val originalHttpUrl = original.url
 
                 val url = originalHttpUrl.newBuilder()
-                    .addQueryParameter("appid", "05e5cb5ece05d075f6ad48cacf07cfed")
+                    .addQueryParameter("appid", BuildConfig.OPEN_WEATHER_API_KEY)
                     .build()
-
-                Log.d("NETWORK_CALL", "Started making network call")
 
                 val requestBuilder = original.newBuilder()
                     .url(url)
