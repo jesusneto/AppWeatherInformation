@@ -1,37 +1,88 @@
-<h1 align="center" style="font-weight: bold;">App Weather Information ⛅</h1>
+# App Weather Information ⛅
 
-<p align="center">
-    <b>A simple Android weather application implemented using the MVVM pattern, Retrofit2, 
-      Dagger Hilt, LiveData, ViewModel, Coroutines. App Weather Information
-      fetches data from the OpenWeatherMap API to provide real time weather information.  </b>
-</p>
+App Weather Information is a native Android application developed with Kotlin that allows users to search for current weather conditions by city. It retrieves weather information from the [OpenWeather API](https://openweathermap.org/api) and displays the results through a simple user interface.
 
-<h2 id="layout">🎨 Layout</h2>
+## Screenshots
 
-<p align="center">
-    <img src="./media/app_weather_information.png" alt="App Weather Information" width="600px">
-</p>
+<p align="center">   <img     src="./media/app_weather_information_2.png"     alt="Weather information displayed after a successful city search"     width="360"   /> </p>
 
-<h2 id="technologies">💻 Technologies used:</h2>
+## Technologies Used
 
-- <a href="https://dagger.dev/hilt/">Dagger Hilt</a> is for dependency injection
-- <a href="https://square.github.io/retrofit/">Retrofit</a> is a REST Client for Android which makes easier to retrieve and upload structured data like JSON via REST.
-- <a href="https://developer.android.com/topic/libraries/architecture/viewmodel">ViewModel</a> is a class designed to store and manage UI-related data in a conscious way.
-- <a href="https://developer.android.com/topic/libraries/architecture/livedata">Live Data</a> observes changes in the data and automatically update the UI when the data changes.
-- <a href="https://kotlinlang.org/docs/reference/coroutines-overview.html">Coroutines</a> are a tool for managing asynchronous operations, which allow tasks to run without blocking
-  the main thread, improving app responsiveness.
+- **[Kotlin](https://kotlinlang.org/):** Main programming language.
+- **[Android SDK](https://developer.android.com/):** Android application development platform.
+- **[Retrofit](https://square.github.io/retrofit/):** HTTP client used to communicate with REST APIs.
+- **[Dagger Hilt](https://dagger.dev/hilt/):** Dependency injection.
+- **[Android ViewModel](https://developer.android.com/topic/libraries/architecture/viewmodel):** Manages UI-related data.
+- **[LiveData](https://developer.android.com/topic/libraries/architecture/livedata):** Observable data holder used to update the user interface.
+- **[Kotlin Coroutines](https://kotlinlang.org/docs/coroutines-overview.html):** Handles asynchronous operations without blocking the main thread.
+- **[Gson](https://github.com/google/gson):** JSON serialization and deserialization.
 
-<h2 id="technologies">Architecture</h2>
+## Architecture
 
-- Pattern <a href="https://en.wikipedia.org/wiki/Model%E2%80%93view%E2%80%93viewmodel">Model-View-ViewModel</a> (MVVM) which is a software architectural pattern that separates an
-  application's user interface (the View) from its underlying data and business logic (the Model and ViewModel).
+The application currently follows the **Model-View-ViewModel (MVVM)** architectural pattern.
 
-<h2 id="technologies">Installation</h2>
+- **View:** Handles user interactions and displays weather information.
+- **ViewModel:** Manages UI-related data and coordinates weather requests.
+- **Model:** Represents the weather information retrieved from the API.
 
-This application requires a minimum API level of 24. Clone the repository. Also you will need an API key from the Open Weather site to request weather data. If you don’t have an account, 
-you will have to create one in order to request an API Key.
+The application uses Retrofit for network communication and Hilt for dependency injection.
 
-<h2 id="license">License 📃 </h2>
+## Requirements
 
-This project is under [MIT](./LICENSE) license
-  
+- Android Studio compatible with Android Gradle Plugin 8.7.3.
+- JDK 17 or later (successfully tested with JDK 21).
+- Android SDK Platform 34.
+- An OpenWeather API key.
+- Internet connection.
+
+The project uses Gradle 8.9 through the included Gradle Wrapper.
+
+The minimum supported Android version is API 24 (Android 7.0).
+
+## Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/jesusneto/AppWeatherInformation.git
+```
+
+### 2. Open the project
+
+Open the cloned project directory in Android Studio and allow Gradle to synchronize its dependencies.
+
+### 3. Configure the OpenWeather API key
+
+Create an account at [OpenWeather](https://home.openweathermap.org/users/sign_up) and generate an API key.
+
+In the project's root directory, locate `local.properties` and add the following property:
+
+```properties
+OPEN_WEATHER_API_KEY=YOUR_OPENWEATHER_API_KEY
+```
+
+Replace `YOUR_OPENWEATHER_API_KEY` with your actual API key.
+
+Do not commit `local.properties` or expose your API key in source code or public repositories.
+
+**Security note:** The current implementation makes requests directly from the Android application. The API key is incorporated into the application binary and can potentially be extracted. A backend intermediary is recommended for production applications.
+
+### 4. Build the application
+
+On Windows:
+
+```powershell
+.\gradlew.bat :app:assembleDebug
+```
+
+On macOS or Linux:
+
+```bash
+./gradlew :app:assembleDebug
+```
+
+You can also build and run the application directly through Android Studio using an emulator or compatible Android device.
+
+## License
+
+This project is licensed under the [MIT License](./LICENSE).
