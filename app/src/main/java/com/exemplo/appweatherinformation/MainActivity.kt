@@ -1,5 +1,7 @@
 package com.exemplo.appweatherinformation
 
+import java.util.Date
+import java.util.SimpleTimeZone
 import android.content.Context
 import android.os.Bundle
 import android.view.MotionEvent
@@ -27,7 +29,7 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
-        binding.mainLayout.setOnTouchListener { v, event ->
+        binding.mainLayout.setOnTouchListener { _, event ->
             if (event.action == MotionEvent.ACTION_DOWN && binding.searchView.hasFocus()) {
                 val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? InputMethodManager
                 imm?.hideSoftInputFromWindow(binding.searchView.windowToken, 0)
@@ -64,24 +66,30 @@ class MainActivity : AppCompatActivity() {
         viewModel.weatherData.observe(this) { weatherData ->
 
             weatherData?.let { weather ->
-                val temp = viewModel.convertKelvinToCelsius(weather?.weatherCondition?.temp)
-                val feels_like = viewModel.convertKelvinToCelsius(weather?.weatherCondition?.feels_like)
-                val temp_min = viewModel.convertKelvinToCelsius(weather?.weatherCondition?.temp_min)
-                val temp_max = viewModel.convertKelvinToCelsius(weather?.weatherCondition?.temp_max)
+                val temp = viewModel.convertKelvinToCelsius(weather.weatherCondition.temp)
+                val feels_like = viewModel.convertKelvinToCelsius(weather.weatherCondition.feels_like)
+                val temp_min = viewModel.convertKelvinToCelsius(weather.weatherCondition.temp_min)
+                val temp_max = viewModel.convertKelvinToCelsius(weather.weatherCondition.temp_max)
+
+                val cityTimeFormatter = SimpleDateFormat("hh:mm a", Locale.ENGLISH).apply {
+                    timeZone = SimpleTimeZone(
+                        weather.timezone * 1000,
+                        "OpenWeather"
+                    )
+                }
+
+                val lastUpdate = cityTimeFormatter.format(
+                    Date(weather.time * 1000L)
+                )
 
                 binding.apply {
-                    tvStatus.text = weather?.weatherDescriptions?.get(0)?.description?.uppercase() ?: "No information"
-                    tvLocation.text = weather?.name  ?: "No information"
-                    tvTemp.text = "$temp°C"
-                    tvFeelsLike.text = "Feels like: $feels_like°C"
-                    tvMinTemp.text = "Min temp: $temp_min°C "
-                    tvMaxTemp.text = "Max temp: $temp_max°C"
-                    tvUpdateTime.text = "Last Update: ${
-                        SimpleDateFormat(
-                            "hh:mm a",
-                            Locale.ENGLISH
-                        ).format(weather?.time)
-                    }"
+                    tvStatus.text = weather.weatherDescriptions.firstOrNull()?.description?.uppercase() ?: "No information"
+                    tvLocation.text = weather.name.ifBlank { "No information" }
+                    tvTemp.text = "${formatTemperature(temp)}°C"
+                    tvFeelsLike.text = "Feels like: ${formatTemperature(feels_like)}°C"
+                    tvMinTemp.text = "Min temp: ${formatTemperature(temp_min)}°C "
+                    tvMaxTemp.text = "Max temp: ${formatTemperature(temp_max)}°C"
+                    tvUpdateTime.text = "Last Update: $lastUpdate"
                 }
             }
         }
@@ -100,6 +108,10 @@ class MainActivity : AppCompatActivity() {
                 ).show()
             }
         }
+    }
+
+    private fun formatTemperature(value: Double): String {
+        return String.format(Locale.getDefault(), "%.1f", value)
     }
 
     private fun showNotFoundMessage() {

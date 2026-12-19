@@ -15,6 +15,9 @@ data class RemoteWeather(
     @SerializedName("dt")
     val time: Int,
 
+    @SerializedName("timezone")
+    val timezone: Int,
+
     @SerializedName("weather")
     val weatherDescriptions: List<RemoteWeatherDescription>,
 

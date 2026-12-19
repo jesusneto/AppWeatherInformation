@@ -8,7 +8,7 @@ import com.exemplo.appweatherinformation.data.model.RemoteWeather
 import com.exemplo.appweatherinformation.data.source.remote.retrofit.WeatherApiService
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.launch
-import java.text.DecimalFormat
+import java.io.IOException
 import javax.inject.Inject
 
 @HiltViewModel
@@ -23,23 +23,25 @@ class WeatherViewModel @Inject constructor(
     val dataSearchState: LiveData<Boolean> get() = _dataSearchState
 
 
-    fun convertKelvinToCelsius(number: Double?): Double {
-        return DecimalFormat().run {
-            applyPattern(".#")
-            parse(format(number?.minus(273))).toDouble()
-        }
+    fun convertKelvinToCelsius(kelvin: Double): Double {
+        return kelvin - 273.15
     }
 
     fun getWeather(query: String) {
-
         viewModelScope.launch {
-
-            val result = weatherApiService.getSpecificWeather(query)
-            if (result.isSuccessful) {
+            try {
+                val result = weatherApiService.getSpecificWeather(query)
                 val remoteWeather = result.body()
-                _weatherData.value = remoteWeather
-                _dataSearchState.value = true
-            } else {
+
+                if (result.isSuccessful && remoteWeather != null) {
+                    _weatherData.value = remoteWeather
+                    _dataSearchState.value = true
+                } else {
+                    _weatherData.value = null
+                    _dataSearchState.value = false
+                }
+
+            } catch (exception: IOException) {
                 _weatherData.value = null
                 _dataSearchState.value = false
             }
