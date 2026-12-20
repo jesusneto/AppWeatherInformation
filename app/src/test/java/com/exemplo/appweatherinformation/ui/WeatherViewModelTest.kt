@@ -82,6 +82,24 @@ class WeatherViewModelTest {
         }
 
     @Test
+    fun getWeather_whenApiReturnsSuccessWithEmptyBody_clearsWeatherDataAndUpdatesSearchState() =
+        runTest(mainDispatcherRule.testDispatcher) {
+
+            val fakeApiService = FakeWeatherApiService(
+                Response.success<RemoteWeather>(null)
+            )
+            val viewModel = WeatherViewModel(fakeApiService)
+
+            viewModel.getWeather("Anapolis")
+
+            advanceUntilIdle()
+
+            assertNull(viewModel.weatherData.value)
+            assertEquals(false, viewModel.dataSearchState.value)
+            assertEquals("Anapolis", fakeApiService.requestedLocation)
+        }
+
+    @Test
     fun getWeather_whenApiReturnsError_clearsWeatherDataAndUpdatesSearchState() =
         runTest(mainDispatcherRule.testDispatcher) {
 
@@ -90,7 +108,7 @@ class WeatherViewModelTest {
             )
 
             val fakeApiService = FakeWeatherApiService(
-                Response.error(404, errorBody)
+                Response.error<RemoteWeather>(404, errorBody)
             )
             val viewModel = WeatherViewModel(fakeApiService)
 
